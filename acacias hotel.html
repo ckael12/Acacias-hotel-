@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acacia Hôtel - Réservation WhatsApp</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+        :root{--vert:#2d5a2d;--terre:#c65d3b;--clair:#f4f7f4;--whatsapp:#25d366}
+        
+        body{background:var(--clair);line-height:1.6;color:#333;padding-bottom:80px}
+        
+        /* Header */
+        header{background:var(--vert);color:white;padding:1rem;position:fixed;width:100%;top:0;z-index:1000;box-shadow:0 2px 10px rgba(0,0,0,0.2);text-align:center}
+        header h1{font-size:1.5rem;font-family:Georgia,serif}
+        
+        /* WhatsApp Fixed Button */
+        .wa-fixed{position:fixed;bottom:20px;right:20px;background:var(--whatsapp);color:white;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.3);z-index:999;animation:pulse 2s infinite}
+        @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+        
+        /* Hero */
+        .hero{margin-top:70px;background:linear-gradient(rgba(0,0,0,0.4),rgba(0,0,0,0.4)),url('https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800');background-size:cover;background-position:center;color:white;padding:3rem 1rem;text-align:center}
+        .hero h2{font-size:1.8rem;margin-bottom:0.5rem;font-family:Georgia,serif}
+        .hero p{opacity:0.9;margin-bottom:1rem}
+        
+        /* Boutons */
+        .btn{background:var(--terre);color:white;padding:1rem 2rem;border:none;border-radius:25px;font-size:1rem;cursor:pointer;text-decoration:none;display:inline-block;margin:0.5rem;font-weight:bold}
+        .btn-whatsapp{background:var(--whatsapp);display:flex;align-items:center;justify-content:center;gap:0.5rem}
+        .btn-whatsapp::before{content:"💬"}
+        
+        /* Sections */
+        section{padding:1.5rem;max-width:600px;margin:0 auto}
+        section h2{color:var(--vert);font-family:Georgia,serif;font-size:1.5rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem}
+        
+        /* Cartes chambres */
+        .room{background:white;border-radius:15px;overflow:hidden;margin:1rem 0;box-shadow:0 4px 6px rgba(0,0,0,0.1);border:2px solid transparent;transition:all 0.3s}
+        .room:hover{border-color:var(--terre)}
+        .room img{width:100%;height:180px;object-fit:cover}
+        .room-content{padding:1rem}
+        .room h3{color:var(--vert);margin-bottom:0.5rem}
+        .room-features{font-size:0.9rem;color:#666;margin:0.5rem 0}
+        .room-features span{display:inline-block;margin-right:1rem}
+        .prix{color:var(--terre);font-size:1.4rem;font-weight:bold;margin:0.5rem 0}
+        .select-room{width:100%;padding:0.8rem;background:var(--vert);color:white;border:none;border-radius:10px;cursor:pointer;font-size:1rem;margin-top:0.5rem}
+        .select-room.selected{background:var(--terre)}
+        
+        /* Formulaire WhatsApp */
+        .form-wa{background:white;padding:1.5rem;border-radius:15px;box-shadow:0 4px 6px rgba(0,0,0,0.1);margin-top:1rem}
+        .form-group{margin-bottom:1rem}
+        label{display:block;margin-bottom:0.3rem;font-weight:600;color:var(--vert);font-size:0.9rem}
+        input,select{width:100%;padding:0.8rem;border:2px solid #e0e0e0;border-radius:10px;font-size:1rem;transition:border-color 0.3s}
+        input:focus,select:focus{outline:none;border-color:var(--vert)}
+        .summary{background:var(--clair);padding:1rem;border-radius:10px;margin:1rem 0;border-left:4px solid var(--whatsapp)}
+        .summary h4{color:var(--vert);margin-bottom:0.5rem}
+        
+        /* Récap commande */
+        .recap{position:fixed;bottom:0;left:0;right:0;background:white;padding:1rem;box-shadow:0 -4px 12px rgba(0,0,0,0.15);z-index:998;display:none}
+        .recap.show{display:block}
+        .recap-content{max-width:600px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+        .recap-info{flex:1}
+        .recap-total{color:var(--terre);font-weight:bold;font-size:1.2rem}
+        
+        /* Services */
+        .services{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;text-align:center}
+        .service{background:white;padding:1rem;border-radius:10px;box-shadow:0 2px 4px rgba(0,0,0,0.1)}
+        .service-icon{font-size:1.5rem;margin-bottom:0.3rem}
+        .service-name{font-size:0.8rem;color:#666}
+        
+        /* Contact rapide */
+        .quick-contact{background:var(--vert);color:white;padding:1.5rem;border-radius:15px;text-align:center;margin:1rem 0}
+        .quick-contact a{color:#ffd700;text-decoration:none;font-size:1.3rem;font-weight:bold}
+        
+        /* Toast notification */
+        .toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-100px);background:#333;color:white;padding:1rem 2rem;border-radius:10px;transition:transform 0.3s;z-index:1001}
+        .toast.show{transform:translateX(-50%) translateY(0)}
+        
+        /* Responsive */
+        @media(max-width:400px){
+            .hero h2{font-size:1.5rem}
+            .services{grid-template-columns:repeat(2,1fr)}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">✓ Chambre sélectionnée</div>
+
+    <!-- Header -->
+    <header>
+        <h1>🌿 Acacia Hôtel</h1>
+    </header>
+
+    <!-- WhatsApp Flottant -->
+    <a href="https://wa.me/261326170383?text=Bonjour,%20je%20souhaite%20réserver%20une%20chambre" class="wa-fixed" title="Réserver par WhatsApp">💬</a>
+
+    <!-- Hero -->
+    <div class="hero">
+        <h2>Maison de Vacances</h2>
+        <p>📍 401 Grand Pavois, 401 Madagascar</p>
+        <a href="#reserver" class="btn">Réserver maintenant</a>
+    </div>
+
+    <!-- Contact Rapide -->
+    <section>
+        <div class="quick-contact">
+            <p>📞 Réservez directement par téléphone</p>
+            <a href="tel:0343459398">034 34 593 98</a>
+            <p style="font-size:0.9rem;margin-top:0.5rem;opacity:0.9">Ou utilisez le formulaire ci-dessous 👇</p>
+        </div>
+    </section>
+
+    <!-- Chambres -->
+    <section id="chambres">
+        <h2>🏨 Nos Chambres</h2>
+        
+        <div class="room" data-chambre="Maison Basse" data-prix="200000Ar/nuit">
+            <img src="https://i.postimg.cc/vZ4SBPfG/Maison-Basse.jpg" alt="Maison Basse">
+            <div class="room-content">
+                <h3>Maison-Basse</h3>
+                <div class="room-features">
+                    <span>🛏️ 1 lit double</span>
+                    <span>❄️ Clim</span>
+                    <span>🚿 Douche</span>
+                </div>
+                <p style="font-size:0.9rem;color:#666">Parfaite pour les voyageurs seuls ou en couple</p>
+                <div class="prix">200.000 Ar <small style="font-size:0.7rem;color:#999">/ nuit</small></div>
+                <button class="select-room" onclick="selectRoom('Standard', 75000, this)">Sélectionner</button>
+            </div>
+        </div>
+
+        <div class="room" data-chambre="Maison Familiale" data-prix="350000">
+            <img src="https://i.postimg.cc/BbxPMfrS/Maison-Familiale.jpg" alt="Maison Familiale">
+            <div class="room-content">
+                <h3>Maison Familiale</h3>
+                <div class="room-features">
+                    <span>🛏️ Lit king size</span>
+                    <span>🌿 Balcon</span>
+                    <span>📺 TV</span>
+                </div>
+                <p style="font-size:0.9rem;color:#666">Avec balcon vue jardin et mini-bar</p>
+                <div class="prix">350.000</div> Ar <small style="font-size:0.7rem;color:#999">/ nuit</small></div>
+                <button class="select-room" onclick="selectRoom('Supérieure', 110000, this)">Sélectionner</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Formulaire WhatsApp -->
+    <section id="reserver">
+        <h2>📱 Réservation WhatsApp</h2>
+        
+        <div class="form-wa">
+            <div class="form-group">
+                <label>👤 Votre nom complet</label>
+                <input type="text" id="nom" placeholder="Ex: Jean Dupont" onchange="updateRecap()">
+            </div>
+            
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+                <div class="form-group">
+                    <label>📅 Arrivée</label>
+                    <input type="date" id="arrivee" onchange="calculateNights()">
+                </div>
+                <div class="form-group">
+                    <label>📅 Départ</label>
+                    <input type="date" id="depart" onchange="calculateNights()">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>👥 Nombre de personnes</label>
+                <select id="personnes" onchange="updateRecap()">
+                    <option value="1">1 personne</option>
+                    <option value="2" selected>2 personnes</option>
+                    <option value="3">3 personnes</option>
+                    <option value="4">4 personnes</option>
+                    <option value="5+">5+ personnes</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>📝 Demandes particulières (optionnel)</label>
+                <input type="text" id="notes" placeholder="Ex: Petit-déjeuner inclus, lit bébé..." onchange="updateRecap()">
+            </div>
+            
+            <div class="summary" id="summary" style="display:none">
+                <h4>📋 Récapitulatif</h4>
+                <p id="recap-text">Sélectionnez une chambre et des dates</p>
+                <p id="recap-total" style="font-size:1.2rem;color:var(--terre);font-weight:bold;margin-top:0.5rem"></p>
+            </div>
+            
+            <button class="btn btn-whatsapp" onclick="sendWhatsApp()" style="width:100%;margin-top:1rem;font-size:1.1rem">
+                Envoyer sur WhatsApp
+            </button>
+            
+            <p style="text-align:center;margin-top:1rem;font-size:0.85rem;color:#666">
+                Vous serez redirigé vers WhatsApp avec le message pré-rempli
+            </p>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section>
+        <h2>✨ Services inclus</h2>
+        <div class="services">
+            <div class="service">
+                <div class="service-icon">🏊</div>
+                <div class="service-name">Piscine</div>
+            </div>
+            <div class="service">
+                <div class="service-icon">📶</div>
+                <div class="service-name">WiFi</div>
+            </div>
+            <div class="service">
+                <div class="service-icon">🅿️</div>
+                <div class="service-name">Parking</div>
+            </div>
+            <div class="service">
+                <div class="service-icon">🍽️</div>
+                <div class="service-name">Restaurant</div>
+            </div>
+            <div class="service">
+                <div class="service-icon">🛎️</div>
+                <div class="service-name">24h/24</div>
+            </div>
+            <div class="service">
+                <div class="service-icon">❄️</div>
+                <div class="service-name">Clim</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Localisation -->
+<section>
+    <h2>📍 Localisation</h2>
+    <div style="background:white;padding:1rem;border-radius:15px;box-shadow:0 2px 4px rgba(0,0,0,0.1)">
+        <p style="margin-bottom:1rem"><strong>Adresse :</strong><br>985W+W3 Majunga<br>Madagascar</p>
+        
+        <!-- LIEN GOOGLE MAPS CORRIGÉ -->
+        <a href="https://www.google.com/maps/search/?api=1&query=985W%2BW3+Majunga+Madagascar" 
+           class="btn" 
+           style="width:100%;text-align:center;background:#4285f4;display:inline-block;padding:12px;border-radius:25px;color:white;text-decoration:none;font-weight:bold">
+           🗺️ Voir sur Google Maps
+        </a>
+    </div>
+</section>
+
+
+    <!-- Footer -->
+    <footer style="background:#1a1a1a;color:#aaa;padding:2rem 1rem;text-align:center;margin-top:2rem">
+        <p style="color:white;font-size:1.2rem;margin-bottom:0.5rem">🌿 Acacia Hôtel</p>
+        <p>401 Grand Pavois, 401</p>
+        <p style="margin:0.5rem 0">📞 <a href="tel:0343459398" style="color:var(--terre);text-decoration:none">034 34 593 98</a></p>
+        <p style="font-size:0.8rem;margin-top:1rem">© 2026 - Site créé avec ❤️</p>
+    </footer>
+
+    <script>
+        // Variables globales
+        let selectedRoom = null;
+        let selectedPrice = 0;
+        let nights = 1;
+        
+        // Date minimale = aujourd'hui
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('arrivee').min = today;
+        document.getElementById('depart').min = today;
+        
+        // Sélection chambre
+        function selectRoom(nom, prix, btn) {
+            // Reset tous les boutons
+            document.querySelectorAll('.select-room').forEach(b => {
+                b.textContent = 'Sélectionner';
+                b.classList.remove('selected');
+            });
+            
+            // Active le bouton cliqué
+            btn.textContent = '✓ Sélectionnée';
+            btn.classList.add('selected');
+            
+            selectedRoom = nom;
+            selectedPrice = prix;
+            
+            // Toast notification
+            const toast = document.getElementById('toast');
+            toast.textContent = `✓ ${nom} sélectionnée`;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+            
+            updateRecap();
+            
+            // Scroll vers le formulaire
+            document.getElementById('reserver').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        // Calcul nuits
+        function calculateNights() {
+            const arrivee = new Date(document.getElementById('arrivee').value);
+            const depart = new Date(document.getElementById('depart').value);
+            
+            if(arrivee && depart && depart > arrivee) {
+                const diff = Math.ceil((depart - arrivee) / (1000 * 60 * 60 * 24));
+                nights = diff;
+                updateRecap();
+            }
+        }
+        
+        // Mise à jour récapitulatif
+        function updateRecap() {
+            const nom = document.getElementById('nom').value;
+            const arrivee = document.getElementById('arrivee').value;
+            const depart = document.getElementById('depart').value;
+            const personnes = document.getElementById('personnes').value;
+            
+            const summary = document.getElementById('summary');
+            const recapText = document.getElementById('recap-text');
+            const recapTotal = document.getElementById('recap-total');
+            
+            if(selectedRoom && arrivee && depart) {
+                summary.style.display = 'block';
+                const total = selectedPrice * nights;
+                const totalFormat = new Intl.NumberFormat('fr-FR').format(total);
+                
+                recapText.innerHTML = `
+                    <strong>Chambre :</strong> ${selectedRoom}<br>
+                    <strong>Dates :</strong> ${formatDate(arrivee)} → ${formatDate(depart)} (${nights} nuit${nights > 1 ? 's' : ''})<br>
+                    <strong>Personnes :</strong> ${personnes}<br>
+                    ${nom ? `<strong>Client :</strong> ${nom}<br>` : ''}
+                `;
+                recapTotal.textContent = `Total : ${totalFormat} Ar`;
+            }
+        }
+        
+        // Format date
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'});
+        }
+        
+        // Envoi WhatsApp
+        function sendWhatsApp() {
+            const nom = document.getElementById('nom').value;
+            const arrivee = document.getElementById('arrivee').value;
+            const depart = document.getElementById('depart').value;
+            const personnes = document.getElementById('personnes').value;
+            const notes = document.getElementById('notes').value;
+            
+            // Validations
+            if(!selectedRoom) {
+                alert('Veuillez sélectionner une chambre');
+                return;
+            }
+            if(!nom) {
+                alert('Veuillez entrer votre nom');
+                document.getElementById('nom').focus();
+                return;
+            }
+            if(!arrivee || !depart) {
+                alert('Veuillez sélectionner les dates');
+                return;
+            }
+            
+            const arriveeFormat = formatDate(arrivee);
+            const departFormat = formatDate(depart);
+            const total = new Intl.NumberFormat('fr-FR').format(selectedPrice * nights);
+            
+            // Construction message WhatsApp
+            const message = `*Nouvelle réservation Acacia Hôtel*%0A%0A` +
+                           `👤 *Nom :* ${nom}%0A` +
+                           `🏨 *Chambre :* ${selectedRoom}%0A` +
+                           `📅 *Arrivée :* ${arriveeFormat}%0A` +
+                           `📅 *Départ :* ${departFormat}%0A` +
+                           `⏱️ *Durée :* ${nights} nuit${nights > 1 ? 's' : ''}%0A` +
+                           `👥 *Personnes :* ${personnes}%0A` +
+                           `💰 *Total :* ${total} Ar%0A` +
+                           `${notes ? `📝 *Notes :* ${notes}%0A` : ''}%0A` +
+                           `---%0A` +
+                           `Envoyé depuis le site web`;
+            
+            // Redirection WhatsApp
+            const whatsappURL = `https://wa.me/261326170383?text=${message}`;
+            window.open(whatsappURL, '_blank');
+        }
+        
+        // Smooth scroll pour ancres
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if(target) target.scrollIntoView({behavior: 'smooth'});
+            });
+        });
+    </script>
+
+</body>
+</html>
